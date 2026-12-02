@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#faf9f5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Morning Knowledge Cards</title>
+  <style>
+    /* =====================================================================
+       AWESOME-DESIGN-MD: "CLAUDE" WARM EDITORIAL PRESET
+       (~/.gemini/awesome-design-md/design-md/claude/DESIGN.md)
+       Warm cream canvas (#faf9f5), tactile parchment card (#ffffff / #f5f0e8),
+       warm coral primary CTA (#cc785c), serif display headlines, 40%+ whitespace.
+       ===================================================================== */
+    :root {
+      --bg-base: #faf9f5;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f5f0e8;
+      --bg-pill: #efe9de;
+      --ink: #141413;
+      --body: #3d3d3a;
+      --muted: #6c6a64;
+      --border-subtle: #e6dfd8;
+      --accent: #cc785c;
+      --accent-active: #a9583e;
+      --success: #2e7d47;
+      --success-bg: #e9f5ed;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar — Calm, Minimal, Receding Chrome */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 249, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sync-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    .dot-indicator.offline {
+      background: var(--warning);
+    }
+
+    /* Segmented Mode Switcher (Max 3 Modes) */
+    .seg-bar {
+      display: flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      max-width: 560px;
+      margin: 14px auto 0;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-expo-out), opacity 0.16s var(--ease-expo-out);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+    }
+
+    /* Main Stage — Generous Whitespace (40%+ open breathing room) */
+    .stage-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Progress Bar (progress-ux + directed-motion-ux tabular-nums) */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-pill);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transition: transform 0.36s var(--ease-expo-out);
+    }
+
+    /* =====================================================================
+       DIRECTED-MOTION-UX: PARENT-CHILD PHASE LAG & ASYMMETRIC CURVES
+       1. Card container scales from 0.96 -> 1.0 (NEVER scale(0)!)
+       2. Headline rises inside an overflow baseline mask (t + 45ms)
+       3. Bullets stagger at t + 90ms
+       4. Recommendation badge lands at t + 135ms with subtle spring
+       ===================================================================== */
+    .card-surface {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 12px 32px -8px rgba(20, 20, 19, 0.07);
+      transform-origin: bottom center;
+      transition: transform 0.28s var(--ease-expo-out), opacity 0.28s var(--ease-expo-out);
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .card-surface.dragging {
+      transition: none;
+    }
+
+    .card-enter {
+      animation: cardSurfaceIn 0.34s var(--ease-expo-out) both;
+    }
+
+    @keyframes cardSurfaceIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translate3d(0, 10px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+    }
+
+    .headline-mask {
+      overflow: hidden;
+      margin: 6px 0 14px;
+    }
+
+    .card-headline {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.22;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      margin: 0;
+      transform-origin: left bottom;
+      animation: maskRevealUp 0.42s var(--ease-expo-out) 0.045s both;
+    }
+
+    @keyframes maskRevealUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .rec-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      transform-origin: left center;
+      animation: badgeLand 0.44s var(--ease-spring) 0.135s both;
+    }
+
+    .rec-banner.add {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(46, 125, 71, 0.22);
+    }
+
+    .rec-banner.skip {
+      background: var(--bg-elevated);
+      color: var(--body);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @keyframes badgeLand {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--body);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .bullet-list li {
+      margin-bottom: 7px;
+    }
+
+    .bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Source Video Thumbnail Preview */
+    .thumb-link {
+      display: block;
+      position: relative;
+      margin: 12px 0 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      text-decoration: none;
+    }
+
+    .card-thumb {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: var(--bg-elevated);
+    }
+
+    .thumb-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(20, 20, 19, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* Clearer Keeping vs Not Keeping Blocks */
+    .split-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: maskRevealUp 0.42s var(--ease-expo-out) 0.09s both;
+    }
+
+    .keep-box {
+      background: var(--success-bg);
+      border: 1px solid rgba(46, 125, 71, 0.22);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .skip-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .split-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .keep-box .split-label {
+      color: var(--success);
+    }
+
+    .skip-box .split-label {
+      color: var(--muted);
+    }
+
+    /* Swipe Stamps */
+    .stamp {
+      position: absolute;
+      top: 20px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: center center;
+      transition: opacity 0.14s var(--ease-expo-out);
+      z-index: 20;
+    }
+
+    .stamp.keep {
+      left: 20px;
+      color: var(--success);
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      transform: rotate(-8deg);
+    }
+
+    .stamp.pass {
+      right: 20px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 2px solid var(--danger);
+      transform: rotate(8deg);
+    }
+
+    /* Rule of 1-3-1 Action Row: ONE Primary Filled Coral Button, Quiet Secondary Buttons */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      flex: 1.5;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.14s var(--ease-expo-out), opacity 0.14s var(--ease-expo-out);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--bg-surface);
+      color: var(--body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 15px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.14s var(--ease-expo-out), opacity 0.14s var(--ease-expo-out);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Progressive Disclosure Drawer for "Change Focus" */
+    .focus-drawer {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      transform-origin: top center;
+      animation: sheetOpen 0.28s var(--ease-sheet) both;
+    }
+
+    @keyframes sheetOpen {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translate3d(0, -6px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .chip-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--body);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    /* Toast & Banner for FAANG 4-State Coverage (Empty / In-Flight / Error / Success + Undo) */
+    .state-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .state-banner.error {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+    }
+
+    .state-banner.undo {
+      background: var(--bg-elevated);
+      color: var(--body);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Tools Map (Tab 2) */
+    .tool-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Law 7: Reduced Motion Dignity */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.15s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.15s !important;
+      }
+
+      @keyframes cardSurfaceIn {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes maskRevealUp {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes badgeLand {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes sheetOpen {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Calm Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">Morning Knowledge Cards</h1>
+      <div class="sync-dot" id="sync-status" aria-live="polite">
+        <span class="dot-indicator" id="sync-dot"></span>
+        <span id="sync-text">Saved on Mac</span>
+      </div>
+    </div>
+
+    <nav class="seg-bar" aria-label="Views">
+      <button class="seg-btn active" id="tab-cards" onclick="switchView('cards')">1. Review Cards</button>
+      <button class="seg-btn" id="tab-tools" onclick="switchView('tools')">2. Your Tools (58)</button>
+      <button class="seg-btn" id="tab-summary" onclick="switchView('summary')">3. Summary</button>
+    </nav>
+  </header>
+
+  <main class="stage-wrap">
+
+    <!-- FAANG Error / Degraded Offline Banner (Only shown if Mac server is unreachable) -->
+    <div id="error-banner" class="state-banner error hidden" role="alert">
+      <span id="error-msg">Offline mode: saving on your phone until your Mac reconnects.</span>
+      <button class="chip-btn" onclick="retrySyncNow()">Try Again</button>
+    </div>
+
+    <!-- FAANG Success + 1-Tap Undo Banner -->
+    <div id="undo-banner" class="state-banner undo hidden" aria-live="polite">
+      <span id="undo-msg">Saved choice.</span>
+      <button class="chip-btn" onclick="undoLastAction()">Undo</button>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 1: ONE FOCAL CARD AT A TIME (Rule of 1-3-1)                  -->
+    <!-- ================================================================= -->
+    <section id="view-cards">
+
+      <!-- Determinate Progress Bar -->
+      <div class="progress-row">
+        <span id="progress-text">Video 1 of 16</span>
+        <span id="progress-counts">0 saved · 0 skipped</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="16" aria-valuenow="1"
+        id="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="transform: scaleX(0.07);"></div>
+      </div>
+
+      <!-- FAANG Empty / All-Done State -->
+      <div id="empty-done-card" class="card-surface hidden" style="text-align: center; padding: 36px 24px;">
+        <p
+          style="font-size: 13px; font-weight: 600; color: var(--success); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 8px;">
+          All Caught Up</p>
+        <h2 id="done-heading" style="font-family: var(--font-serif); font-size: 26px; margin: 0 0 10px;">You reviewed all 16 videos
+        </h2>
+        <p style="font-size: 15px; color: var(--body); line-height: 1.5; margin: 0 0 22px;">
+          Your choices are saved to the cloud. Tap below to sync both Macs right now.
+        </p>
+        <div class="action-row" style="justify-content: center; flex-wrap: wrap;">
+          <button type="button" id="btn-sync-now-done" class="btn-primary" style="flex: 1 1 100%;" onclick="syncBothMacsNow()">Sync Now (Both Macs)</button>
+          <button type="button" class="btn-secondary" onclick="reviewAgainFromStart()">Review Again</button>
+          <button type="button" class="btn-secondary" onclick="switchView('summary')">See Summary</button>
+        </div>
+        <p id="sync-now-status-done" style="font-size: 13px; color: var(--muted); margin: 14px 0 0; min-height: 18px;"></p>
+      </div>
+
+      <!-- Single Focal Video Card -->
+      <article id="focal-card" class="card-surface card-enter">
+        <div id="stamp-keep" class="stamp keep">SAVE LESSON</div>
+        <div id="stamp-pass" class="stamp pass">SKIP</div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span id="card-meta"
+            style="font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase;">VIDEO
+            1 OF 16</span>
+          <a id="card-watch" href="#" target="_blank" rel="noopener"
+            style="font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none;">Open Video</a>
+        </div>
+
+        <a id="card-thumb-link" class="thumb-link" href="#" target="_blank" rel="noopener">
+          <img id="card-thumb" class="card-thumb" src="" alt="Source video thumbnail" loading="eager" onerror="this.parentElement.classList.add('hidden')" />
+          <span id="card-thumb-pill" class="thumb-pill">Watch Source</span>
+        </a>
+
+        <div class="headline-mask">
+          <h2 id="card-title" class="card-headline">The New Era of Web Design ("The 4th Reset")</h2>
+        </div>
+
+        <!-- Recommendation Banner -->
+        <div id="rec-box" class="rec-banner add">
+          <div>
+            <div id="rec-label" style="font-size: 13px; font-weight: 700;">Recommended: Save this lesson</div>
+            <div id="rec-why" style="font-size: 13px; margin-top: 3px; opacity: 0.92;">Upgrades how we group customer
+              reviews on your websites.</div>
+            <div id="rec-proof"
+              style="font-family: var(--font-mono); font-size: 11px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(20,20,19,0.08); opacity: 0.85;">
+            </div>
+          </div>
+          <span id="rec-target"
+            style="font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(20,20,19,0.06); white-space: nowrap;">brand-marketer</span>
+        </div>
+
+        <!-- Clearer Keeping vs. Not Keeping Breakdown -->
+        <div class="split-wrap">
+          <div id="card-keep-box" class="keep-box">
+            <div class="split-label">What We Are Keeping</div>
+            <ul id="card-keep-list" class="bullet-list"></ul>
+          </div>
+          <div id="card-skip-box" class="skip-box">
+            <div class="split-label">What We Are Leaving Out</div>
+            <ul id="card-skip-list" class="bullet-list"></ul>
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure: "Change Focus" Drawer (Hidden until tapped) -->
+        <div id="focus-drawer" class="focus-drawer hidden">
+          <div style="font-size: 13px; font-weight: 600; color: var(--ink);">What did you want me to focus on in this
+            video?</div>
+          <div class="chip-wrap">
+            <button type="button" class="chip-btn" onclick="appendFocusChip('Focus on motion & timing')">Motion &amp;
+              Timing</button>
+            <button type="button" class="chip-btn" onclick="appendFocusChip('Focus on code & how to build it')">Code
+              &amp; Setup</button>
+            <button type="button" class="chip-btn" onclick="appendFocusChip('Focus on storytelling & script')">Story
+              &amp; Script</button>
+            <button type="button" class="chip-btn" onclick="appendFocusChip('For Home Sweet Home')">Home Sweet
+              Home</button>
+            <button type="button" class="chip-btn" onclick="appendFocusChip('For Explainer Video Editor')">Explainer
+              Studio</button>
+            <button type="button" class="chip-btn" onclick="appendFocusChip('For DaVinci Resolve / Autocut')">Resolve /
+              Autocut</button>
+          </div>
+          <textarea id="focus-note" class="text-input" rows="2"
+            placeholder="Tell me what to look for when I re-read this video..."></textarea>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+            <button type="button" class="chip-btn" onclick="toggleFocusDrawer(false)">Cancel</button>
+            <button type="button" class="chip-btn"
+              style="background: var(--ink); color: #fff; border-color: var(--ink);"
+              onclick="submitDecision('REFOCUS')">Save New Focus</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Rule of 1-3-1 Action Bar: 2 Quiet Secondary Buttons + 1 Primary Coral CTA -->
+      <div id="action-bar" class="action-row">
+        <button type="button" id="btn-skip" class="btn-secondary" onclick="submitDecision('SKIP')">Skip</button>
+        <button type="button" id="btn-focus" class="btn-secondary" onclick="toggleFocusDrawer()">Change Focus</button>
+        <button type="button" id="btn-keep" class="btn-primary" onclick="submitDecision('APPROVE')">Save Lesson</button>
+      </div>
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--muted);">
+        <button type="button" onclick="stepBack()"
+          style="border: none; background: none; color: var(--muted); font-weight: 600; cursor: pointer; padding: 4px 0;">←
+          Previous Video</button>
+        <span>Swipe right to save · Swipe left to skip</span>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: YOUR 58 TOOLS DIRECTORY & VISUAL PIPELINE MAP             -->
+    <!-- ================================================================= -->
+    <section id="view-tools" class="hidden">
+      <div class="card-surface" style="margin-bottom: 18px; padding: 20px;">
+        <h2 style="font-family: var(--font-serif); font-size: 22px; margin: 0 0 6px;">How Your 58 Tools Work Together
+        </h2>
+        <p style="font-size: 14px; color: var(--body); margin: 0 0 14px; line-height: 1.5;">
+          Tap any category below to browse your 40 skills and 18 background specialists, or tap <strong>Copy
+            Prompt</strong> to use any tool in chat.
+        </p>
+
+        <input id="tool-search" type="search" class="text-input"
+          placeholder="Search tools (e.g. video, resolve, design, seo, mac)..." oninput="renderToolsList()"
+          style="margin-bottom: 12px;" />
+
+        <div class="chip-wrap" style="margin: 0;">
+          <button type="button" class="chip-btn" onclick="filterTools('ALL', this)"
+            style="background: var(--ink); color: #fff;">All (58)</button>
+          <button type="button" class="chip-btn" onclick="filterTools('VIDEO', this)">Video &amp; Audio (12)</button>
+          <button type="button" class="chip-btn" onclick="filterTools('UX', this)">Design &amp; UX (8)</button>
+          <button type="button" class="chip-btn" onclick="filterTools('PRODUCT', this)">Product &amp; Brand
+            (11)</button>
+          <button type="button" class="chip-btn" onclick="filterTools('ENG', this)">Code &amp; APIs (15)</button>
+          <button type="button" class="chip-btn" onclick="filterTools('MAC', this)">Mac Care (12)</button>
+        </div>
+      </div>
+
+      <div id="tools-container"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: SUMMARY & 1-TAP COPY                                      -->
+    <!-- ================================================================= -->
+    <section id="view-summary" class="hidden">
+      <div class="card-surface" style="padding: 22px;">
+        <h2 style="font-family: var(--font-serif); font-size: 22px; margin: 0 0 6px;">Your Saved Choices</h2>
+        <p style="font-size: 14px; color: var(--body); margin: 0 0 16px; line-height: 1.5;">
+          Choices sync 24/7 to your private Supabase cloud and land automatically in <code>Keep/MORNING_SWIPE_VERDICT.md</code> on your Mac.
+        </p>
+
+        <textarea id="summary-box" class="text-input" rows="12" readonly
+          style="font-family: var(--font-mono); font-size: 12px; margin-bottom: 14px;"></textarea>
+
+        <div class="action-row" style="margin-top: 0; flex-wrap: wrap;">
+          <button type="button" id="btn-sync-now-summary" class="btn-primary" style="flex: 1 1 100%;" onclick="syncBothMacsNow()">Sync Now (Both Macs)</button>
+          <button type="button" class="btn-secondary" onclick="resetAllChoices()">Start Over</button>
+          <button type="button" id="btn-copy-summary" class="btn-secondary" onclick="copySummaryText()">Copy
+            Summary</button>
+        </div>
+        <p id="sync-now-status-summary" style="font-size: 13px; color: var(--muted); margin: 12px 0 0; min-height: 18px;"></p>
+
+        <!-- Quiet Cloud Sync Settings (Progressive Disclosure inside Tab 3) -->
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <div style="font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px;">Cloud Sync Key (Works Off Home Wi-Fi)</div>
+          <p id="cloud-key-status" style="font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.4;">
+            Not connected yet. Open your private bookmark link once, or paste your Sync Key below.
+          </p>
+          <div style="display: flex; gap: 8px;">
+            <input id="cloud-key-input" type="password" class="text-input" placeholder="Paste your private sync key..." style="flex: 1; font-family: var(--font-mono); font-size: 12px;" />
+            <button type="button" class="chip-btn" style="background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; padding: 8px 14px;" onclick="saveCloudKeyFromInput()">Connect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const DECK_VERSION = "v5_dec02_thumbs_keep_skip";
+    const STORAGE_KEY = "agy_morning_cards_" + DECK_VERSION;
+    const CLOUD_KEY_STORAGE = "agy_swipe_sync_key";
+    const CLOUD_SYNC_URL = "https://evuaqxrbbgpdzgpatbyw.supabase.co/functions/v1/swipe-sync";
+
+    let CARDS = [
+      {
+        id: "yt31_IMSYKloMFrE",
+        meta: "New Dec 2 · 1 of 16 · YouTube Use for AI · Jay E (RoboNuggets) · 16m 34s",
+        title: "Anthropic's Engineers Stopped Building AI Agents (6 Levels of Skills)",
+        url: "https://www.youtube.com/watch?v=IMSYKloMFrE",
+        thumb: "https://i.ytimg.com/vi/IMSYKloMFrE/hqdefault.jpg",
+        rec: "APPROVE",
+        target: "ponytail-audit & agy-customizations",
+        why: "Adds Boris Cherny's 'Anti-Hobbling' rule (Anthropic cut Claude Code's prompt by 80%) plus Database & Definition skills.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/3 ('hobbling', 'database skill', 'wildcard' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "Anti-Hobbling 6-Month Audit: test dense skills A/B against no-skill or /wildcard so old rules don't hold smarter models back.",
+          "Do It Once, Then Skillify: work through a task once with corrections, then immediately turn that session into a reusable skill.",
+          "Non-SOP Skill Archetypes: build Database Skills (customer history/LTV links), Artifact Skills (design tokens), and 1-line Definition Skills (/wildcard)."
+        ],
+        skipping: [
+          "RoboNuggets Skool community funnel, paid Rubric software bundle pitch, and Claude Desktop beginner onboarding walk-through (already covered in Antigravity)."
+        ]
+      },
+      {
+        id: "yt32_dfGifpSSCfM",
+        meta: "New Dec 2 · 2 of 16 · YouTube Use for AI · Mo.D (AI on Easy Mode) · 9m 03s",
+        title: "Editing Videos for Free With Google Antigravity (HyperFrames + ytb-edit-kit)",
+        url: "https://www.youtube.com/watch?v=dfGifpSSCfM",
+        thumb: "https://i.ytimg.com/vi/dfGifpSSCfM/hqdefault.jpg",
+        rec: "APPROVE",
+        target: "studio-architect & glaze",
+        why: "Adds 3-reference quantitative style cloning and a self-learning dated-rules critique loop built for Antigravity.",
+        proof: "Skill Check (verify_skill_coverage.py): 1/3 ('hyperframes' in real-sound; 'ytb-edit-kit' & 'dated rule' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "3-Reference Quantitative Style Cloning: measure exact cut interval (e.g., 7s) and on-camera ratio (4s/10s) from 3 reference videos before editing.",
+          "Self-Learning Dated Rules Log: every timestamped V1 critique patches only that shot in code AND appends a dated rule so mistakes never repeat.",
+          "Open-Source Stack Cataloged: heygen-com/hyperframes (94.7K stars), Mohcen56/ytb-edit-kit, and Mohcen56/ytb-research-skills."
+        ],
+        skipping: [
+          "Replacing our huashu-motion / ebs-kit.js studio stack or using his generic Canva table export (keeping our native Studio Architect workflow)."
+        ]
+      },
+      {
+        id: "yt33_-Jm16O41Q1Q",
+        meta: "New Dec 2 · 3 of 16 · YouTube Use for AI · JOEY · 14m 07s",
+        title: "Cheaper AI Films: Magi 2 (6.4x Cheaper) & 4-Part Director Prompt Skill",
+        url: "https://www.youtube.com/watch?v=-Jm16O41Q1Q",
+        thumb: "https://i.ytimg.com/vi/-Jm16O41Q1Q/hqdefault.jpg",
+        rec: "APPROVE",
+        target: "api-thrift & glaze",
+        why: "Cuts AI video credit spend by 70-84% using a two-tier model waterfall plus a pre-spend director checklist.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/4 ('Magi 2', 'Mixture of Experts', 'pre-prompt checklist', 'synopsis' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "Two-Tier AI Video Cost Waterfall: reserve fast Seedance 2.5 (16 cr/s) for hero dialogue/close-ups; route B-roll & wide shots to Magi 2 MoE (2.5 cr/s = 84% cheaper).",
+          "4-Part Director Skill: run a Pre-Prompt Checklist before spending credits, enforce reference tag order, lead with a Scene Synopsis, and add micro-actions."
+        ],
+        skipping: [
+          "Higgsfield Black Friday subscription promos, annual pricing breakdowns, and personal channel shoutouts."
+        ]
+      },
+      {
+        id: "ig11_DecLfuoMoLq",
+        meta: "Nov 23 · 4 of 16 · Instagram ai dump · @marketingmeii · 2m 06s",
+        title: "Make the Category the Villain: The 3-Step L-I-E Ad Framework",
+        url: "https://www.instagram.com/p/DecLfuoMoLq/",
+        thumb: "./thumbs/ig_DecLfuoMoLq.jpg",
+        rec: "APPROVE",
+        target: "brand-marketer & glaze",
+        why: "Produced 3.46x-10.66x ROAS across $278k ad spend on cold traffic by attacking a category flaw instead of listing features.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/1 ('LIE Framework' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "L (Lie): expose what buyers in the category accept as normal that actually sucks before naming your product.",
+          "I (Insight): give a believable structural reason why the category fails (e.g. round fenders built for V-hulls slip off flat pontoons -> 10.5x ROAS).",
+          "E (Exit): position the one structural difference in our product as the obvious exit for cold traffic."
+        ],
+        skipping: [
+          "Creator agency application CTA and unrelated beauty/mattress ad screenshots beyond the L-I-E structure."
+        ]
+      },
+      {
+        id: "ig10_DbLdESnRCtq",
+        meta: "Nov 23 · 5 of 16 · Instagram ai dump · @angus.sewell · 1m 04s",
+        title: "Bypassing Expedia & Airbnb 15-20% Fees With 6 Agent Prompts",
+        url: "https://www.instagram.com/p/DbLdESnRCtq/",
+        thumb: "./thumbs/ig_DbLdESnRCtq.jpg",
+        rec: "APPROVE",
+        target: "product-autopilot",
+        why: "Great consumer breadcrumb app idea: reverse-image search rental photos to find the owner's direct booking site.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/2 ('Direct-booking arbitrage' & 'Dial MCP' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "Reverse-Image Direct-Booking Lead-Magnet Pattern: match listing title/photos to find the host's direct site and strip 15-20% OTA fees.",
+          "Human-in-the-Loop Checkout Gate: browser agents pre-fill forms and always pause before confirming payment or VIP phone calls."
+        ],
+        skipping: [
+          "Using AI voice dialers (Dial MCP / Vapi) to bluff hotel front desks as a fake 'VIP assistant' or paid Priceline/AirDNA API bloat."
+        ]
+      },
+      {
+        id: "ig9_De14JcnKTYm",
+        meta: "Nov 23 · 6 of 16 · Instagram ai dump · @intentionally_ · 2m 30s",
+        title: "AI-Agent Cybersecurity Cleanup: 7 Weekend Hardening Steps",
+        url: "https://www.instagram.com/p/De14JcnKTYm/",
+        thumb: "./thumbs/ig_De14JcnKTYm.jpg",
+        rec: "APPROVE",
+        target: "security-privacy",
+        why: "Adds a daily vulnerability check for AI coding agents and npm/Node packages to our Mac security skill.",
+        proof: "Skill Check (verify_skill_coverage.py): 1/2 (Mac firewall covered; AI Agent/Node package vulnerability audit MISSING) -> Recommended: Save Lesson",
+        keeping: [
+          "Dev Machine Audit Rule: keep Claude Code, Node.js, and npm dependencies updated and scan active app repos for known vulnerabilities.",
+          "Mobile & Financial Security Checklist: switch SMS 2FA to Authenticator/Passkeys + carrier SIM PIN + 3-bureau credit freeze (saved in RD_INBOX)."
+        ],
+        skipping: [
+          "Generic physical disaster-prep tips (bottled water, paper maps, generator prep) — not needed inside coding skills."
+        ]
+      },
+      {
+        id: "ig8_De1zlGniBQp",
+        meta: "Nov 23 · 7 of 16 · Instagram ai dump · @itstundeanthony · 1m 03s",
+        title: "VoiceStudio: Free Local Open-Source ElevenLabs Alternative",
+        url: "https://www.instagram.com/p/De1zlGniBQp/",
+        thumb: "./thumbs/ig_De1zlGniBQp.jpg",
+        rec: "APPROVE",
+        target: "api-thrift & real-sound",
+        why: "Runs 100% locally on Mac (Apple Silicon MPS) to clone voices from a 15s clip at $0 API cost.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/1 ('VoiceStudio' MISSING in api-thrift & API_Ledger.md) -> Recommended: Save Lesson",
+        keeping: [
+          "Add VoiceStudio to api-thrift & API_Ledger as our $0 local Apple Silicon MPS stunt double for paid ElevenLabs TTS / 15-second voice cloning.",
+          "Adopt its INSTALL.md self-verification pattern so agents confirm GPU/MPS works after setup."
+        ],
+        skipping: [
+          "Replacing earshot / real-sound for licensed SFX or running heavy 1.2 GB local models inside lightweight client-facing web apps."
+        ]
+      },
+      {
+        id: "ig7_De-FtTMNuIw",
+        meta: "Nov 23 · 8 of 16 · Instagram ai dump · @hakeemfurious · 1m 31s",
+        title: "Win Nonprofit Grants Without a 501(c)(3) via Fiscal Sponsorship",
+        url: "https://www.instagram.com/p/De-FtTMNuIw/",
+        thumb: "./thumbs/ig_De-FtTMNuIw.jpg",
+        rec: "APPROVE",
+        target: "sales-operator & Superb-Business",
+        why: "Lets for-profit creative studios apply for tax-exempt arts/tech grants by partnering with an existing 501(c)(3).",
+        proof: "Skill Check (verify_skill_coverage.py): 0/1 ('Fiscal Sponsor' MISSING in sales-operator.md) -> Recommended: Save Lesson",
+        keeping: [
+          "Fiscal Sponsorship Playbook for Superb-Business: partner with an aligned 501(c)(3) at a 10% admin split instead of incorporating a separate nonprofit.",
+          "2-Step Agreement & Grant Eligibility Workflow with zero board/annual 990 audit overhead."
+        ],
+        skipping: [
+          "Comment-DM lead magnet fluff ('Comment APPLY YO SELF') — capturing the core legal/funding structure directly."
+        ]
+      },
+      {
+        id: "ig6_DdCiwSbhGOt",
+        meta: "Nov 23 · 9 of 16 · Instagram ai dump · @hakeemfurious · 1m 04s",
+        title: "Where to Find Grant & B2B RFPs and Pass the LOI Filter",
+        url: "https://www.instagram.com/p/DdCiwSbhGOt/",
+        thumb: "./thumbs/ig_DdCiwSbhGOt.jpg",
+        rec: "APPROVE",
+        target: "sales-operator & Superb-Business",
+        why: "Names 3 creative funding databases and the 1-page Letter of Intent (LOI) gate funders use to screen applicants.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/3 ('LOI', 'Creative Capital', 'Creative West' MISSING in sales-operator.md) -> Recommended: Save Lesson",
+        keeping: [
+          "LOI (Letter of Intent) Filter Gate: template 1-page grant/contract LOIs for Superb-Business so pitches clear initial funder screening.",
+          "3 Named Funding Sources: Res Artis, Creative Capital, and Creative West database + RFP/RFI/CFP search queries."
+        ],
+        skipping: [
+          "Generic motivational intro commentary — keeping only the databases, acronyms, and LOI stop-gate structure."
+        ]
+      },
+      {
+        id: "ig5_DfATGxoi49p",
+        meta: "Nov 23 · 10 of 16 · Instagram ai dump · @itstundeanthony · 1m 01s",
+        title: "Removing Smart-TV Ads & Bloatware With Claude Code",
+        url: "https://www.instagram.com/p/DfATGxoi49p/",
+        thumb: "./thumbs/ig_DfATGxoi49p.jpg",
+        rec: "SKIP",
+        target: "Archive Only",
+        why: "Fun personal home-TV hack (cleanyourtv & free-my-tv)-archived in RD_INBOX.md, no studio skill change needed.",
+        proof: "Skill Check (verify_skill_coverage.py): Out-of-scope personal smart-TV launcher hack (not an app-building skill).",
+        keeping: [
+          "Saved repo names (cleanyourtv & free-my-tv) in RD_INBOX.md if you ever want to clean up an LG or Android TV at home."
+        ],
+        skipping: [
+          "Everything from global app/coding skills — smart-TV homebrew launchers don't apply to your software portfolio."
+        ]
+      },
+      {
+        id: "ig4_Ddi5_OkoiDa",
+        meta: "Nov 23 · 11 of 16 · Instagram ai dump · @adilet.fndr · 1m 00s",
+        title: "5 Vibe-Coded App Traps That Trigger $100,000+ Bills or Lawsuits",
+        url: "https://www.instagram.com/p/Ddi5_OkoiDa/",
+        thumb: "./thumbs/ig_Ddi5_OkoiDa.jpg",
+        rec: "APPROVE",
+        target: "faang, api-thrift & studio-architect",
+        why: "3 of the 5 traps were missing from our pre-launch checks (plus his Figma-selection-box dark motion style is super clean).",
+        proof: "Skill Check (verify_skill_coverage.py): 2/5 covered (Supabase RLS, ADA a11y) · 3/5 MISSING (Netlify $104k DDoS cap, TCPA $500/text SMS consent, serverless recursion kill-switch)",
+        keeping: [
+          "Netlify $55/100GB DDoS Trap ($104,500 bill) -> require Cloudflare Pages / proxy bandwidth caps before shipping waitlists.",
+          "TCPA $500/Text SMS Law (47 U.S.C. 227) & Serverless Recursion Cap -> require explicit SMS opt-in checkboxes and hard maxInstances limits.",
+          "Figma Selection-Box Kinetic Type Motion Style (1px grid + corner handles around active words) added to studio-architect."
+        ],
+        skipping: [
+          "Redoing Supabase RLS or ADA keyboard checks we already enforce in supabase-rls-auditor and a11y-debugging."
+        ]
+      },
+      {
+        id: "ig3_DewiRggsq8k",
+        meta: "Nov 23 · 12 of 16 · Instagram ai dump · @thenycalliance · 1m 17s",
+        title: "Dawn Kelly's #1 Small Business Rule: Write Your Elected Officials",
+        url: "https://www.instagram.com/p/DewiRggsq8k/",
+        thumb: "./thumbs/ig_DewiRggsq8k.jpg",
+        rec: "APPROVE",
+        target: "sales-operator & Superb-Business",
+        why: "Simple local B2B growth play: introduce your business to every elected official in your ZIP code.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/1 ('elected official' outreach MISSING in sales-operator.md) -> Recommended: Save Lesson",
+        keeping: [
+          "ZIP-Code Elected Official Letter Template in sales-operator: City Council member, County head, State Rep, and U.S. Congressmember.",
+          "First-in-line positioning for municipal/state small-business grants and local agency showcase contracts."
+        ],
+        skipping: [
+          "NYC-specific hospitality podcast plugs (@hospitalityandpolitics / Queens restaurant trivia)."
+        ]
+      },
+      {
+        id: "ig2_DfplTQ3GGG0",
+        meta: "Nov 23 · 13 of 16 · Instagram ai dump · @todayyearsold · 3-Slide Carousel",
+        title: "4 Startup Offers With 0 Applications: <24h Posts & 5-Line Emails",
+        url: "https://www.instagram.com/p/DfplTQ3GGG0/",
+        thumb: "./thumbs/ig_DfplTQ3GGG0.jpg",
+        rec: "APPROVE",
+        target: "sales-operator & humanizer",
+        why: "Great outreach rule for landing B2B clients or startup contracts without competing in 95-applicant portals.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/2 ('under 5 lines' & 'seed funding outreach' MISSING in sales-operator.md) -> Recommended: Save Lesson",
+        keeping: [
+          "Speed Window Targeting: find hiring/need posts under 24h old (<100 likes) and newly funded Seed startups where founders still read inbox directly.",
+          "Under-5-Line Anti-AI Email Rule: email 3 decision-makers directly with slightly informal plain text (never fill crowded forms or DMs)."
+        ],
+        skipping: [
+          "Generic LinkedIn job-seeker frustration stats unrelated to direct B2B client/contract outreach."
+        ]
+      },
+      {
+        id: "ig1_DfqUN1vJcZz",
+        meta: "Nov 23 · 14 of 16 · Instagram ai dump · @tracysamanthaschmidt · 43s",
+        title: "Former TIME Journalist's Shortcut to Top-Tier Press (HBR, Insider)",
+        url: "https://www.instagram.com/p/DfqUN1vJcZz/",
+        thumb: "./thumbs/ig_DfqUN1vJcZz.jpg",
+        rec: "APPROVE",
+        target: "brand-marketer",
+        why: "Pitching a full bylined op-ed beats 1-line HARO quotes and avoids fake 'guaranteed press' scammers.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/1 ('Op-ed byline' pitch cascade MISSING in brand-marketer/SKILL.md) -> Recommended: Save Lesson",
+        keeping: [
+          "Bylined Op-Ed Pitch & Outlet Cascade in brand-marketer: write 1 category-insight article under founder byline and shop down a tier-1/tier-2 ladder.",
+          "Hard ban on paying flat-fee cold emailers who only place ads in unindexed 'Sponsored' widgets."
+        ],
+        skipping: [
+          "Hiring traditional PR retainers or chasing 1-sentence HARO quote fragments."
+        ]
+      },
+      {
+        id: "yt30_YGHozekIZH8",
+        meta: "Nov 23 · 15 of 16 · YouTube Use for AI · William Justice · 12m 43s",
+        title: "Browser-to-Resolve Motion Generators (OGraf & ProRes 4444 Export)",
+        url: "https://www.youtube.com/watch?v=YGHozekIZH8",
+        thumb: "https://i.ytimg.com/vi/YGHozekIZH8/hqdefault.jpg",
+        rec: "APPROVE",
+        target: "resolve-plugin-architect & studio-architect",
+        why: "Second-order sweep of sparkfxstudio.com uncovered browser-native transparent ProRes 4444 .mov export + Resolve OGraf.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/4 ('OGraf', 'prores-wasm-encoder', 'mp4-muxer', 'Remix Mode' MISSING on disk) -> Recommended: Save Lesson",
+        keeping: [
+          "Browser-Native Transparent MOV + MP4 Export: prores-wasm-encoder (ProRes 4444 alpha) + WebCodecs mp4-muxer inside single HTML files.",
+          "Resolve OGraf + Downloads Auto-Importer + Non-Destructive Remix Mode (randomize colors/motion without wiping user copy/logo)."
+        ],
+        skipping: [
+          "Installing Windows-only third-party binaries or using heavy OGraf WebViews for 20+ simultaneous timeline clips."
+        ]
+      },
+      {
+        id: "yt29_xJHzwlUO08s",
+        meta: "Nov 23 · 16 of 16 · YouTube Use for AI · GithubTrends · 5m 09s",
+        title: "10 Trending Free AI Coding & Routing Repos (773K Stars)",
+        url: "https://www.youtube.com/watch?v=xJHzwlUO08s",
+        thumb: "https://i.ytimg.com/vi/xJHzwlUO08s/hqdefault.jpg",
+        rec: "APPROVE",
+        target: "api-thrift",
+        why: "Adds NVIDIA NIM's free token tier (1.3B tokens/mo) and LiteLLM's 100-model local cost router to our API Ledger.",
+        proof: "Skill Check (verify_skill_coverage.py): 0/2 ('NVIDIA NIM' & 'LiteLLM' MISSING in api-thrift & API_Ledger.md) -> Recommended: Save Lesson",
+        keeping: [
+          "NVIDIA NIM Free Token Tier (1.3B+ tokens/mo) + Smart Per-Task Model Routing (up to 10x cheaper than single frontier calls).",
+          "LiteLLM (63K stars) as our zero-cost 100-provider OpenAI gateway with virtual spend tracking (replaces $49/mo Portkey)."
+        ],
+        skipping: [
+          "Installing duplicate CLI coding harnesses (Goose, Aider, OpenInterpreter) that overlap with Antigravity."
+        ]
+      }
+    ];
+
+    const TOOLS = [
+      { name: "directed-focus-ux", cat: "UX", role: "Design Law", desc: "One screen = one job + one main button. Keeps every app calm and uncluttered.", prompt: "Check this screen with directed-focus-ux" },
+      { name: "ux-flow-critic", cat: "UX", role: "Specialist", desc: "Reviews screens for clutter before you ship.", prompt: "Run ux-flow-critic on this screen" },
+      { name: "awesome-design-md", cat: "UX", role: "84 Brand Styles", desc: "Applies real brand palettes and typography (Apple, Claude, Linear, Stripe, Airbnb).", prompt: "Pick the best awesome-design-md style for this app" },
+      { name: "design-token-enforcer", cat: "UX", role: "Specialist", desc: "Makes sure colors and fonts match your DESIGN.md file.", prompt: "Run design-token-enforcer on our styles" },
+      { name: "plain-ux-copy", cat: "UX", role: "Copy Law", desc: "Replaces developer jargon with everyday words anyone understands in 3 seconds.", prompt: "Clean up all button labels with plain-ux-copy" },
+      { name: "progress-ux", cat: "UX", role: "Wait Times", desc: "Real 0-100% progress bars for long tasks; zero annoying spinners on fast clicks.", prompt: "Add honest progress bars with progress-ux" },
+      { name: "onboarding-playbook", cat: "UX", role: "First Run", desc: "Builds 60-second sample projects and simple walkthroughs for new users.", prompt: "Create a first-run sample project with onboarding-playbook" },
+      { name: "onboarding-architect", cat: "UX", role: "Specialist", desc: "Builds interactive tutorials and empty states.", prompt: "Have onboarding-architect build a quick tour" },
+      { name: "directed-motion-ux", cat: "VIDEO", role: "Motion Law", desc: "Smooth, natural speed curves and staggered layers instead of robotic slide fade-ups.", prompt: "Check our animations with directed-motion-ux" },
+      { name: "motion-critic", cat: "VIDEO", role: "Specialist", desc: "Audits animation curves, 60fps performance, and reduced-motion support.", prompt: "Run motion-critic on this animation" },
+      { name: "studio-architect", cat: "VIDEO", role: "Explainer Slides", desc: "Builds 1080p animated HTML video slides for AI Explainer Video Editor.", prompt: "Use studio-architect to build a 1080p slide for..." },
+      { name: "board-builder", cat: "VIDEO", role: "Specialist", desc: "Builds multiple 1080p explainer slides in parallel.", prompt: "Have board-builder create slides for..." },
+      { name: "glaze", cat: "VIDEO", role: "Launch Videos", desc: "Turns any app into a 60fps launch video + vertical social clips (/glaze).", prompt: "/glaze Make a launch video for this app" },
+      { name: "glaze-director", cat: "VIDEO", role: "Specialist", desc: "Directs and renders your /glaze launch films and social cutdowns.", prompt: "Run glaze-director on this project" },
+      { name: "resolve-plugin-architect", cat: "VIDEO", role: "Resolve Plugins", desc: "Builds fast single-node DaVinci Resolve .fuse plugins with GPU shaders and 31 eases.", prompt: "Scaffold a DaVinci Resolve plugin with resolve-plugin-architect" },
+      { name: "resolve-plugin-builder", cat: "VIDEO", role: "Specialist", desc: "Packages Resolve .fuse nodes, 1-drag installers, and clipboard presets.", prompt: "Have resolve-plugin-builder create a Resolve Fuse for..." },
+      { name: "huashu-motion", cat: "VIDEO", role: "Motion Engine", desc: "Editable code-driven motion graphics and launch videos.", prompt: "Build an editable animation with huashu-motion" },
+      { name: "rossark-motion-skill", cat: "VIDEO", role: "Living Drawings", desc: "Brings characters, mascots, icons, fire, and water to life with calm motion.", prompt: "Animate this character with rossark-motion-skill" },
+      { name: "reanimate", cat: "VIDEO", role: "Animation Cloner", desc: "Recreates any reference video or website animation frame by frame.", prompt: "Use reanimate to match this reference animation" },
+      { name: "earshot & real-sound", cat: "VIDEO", role: "Audio & SFX", desc: "Listens to audio mixes and scores videos from 252 real sound effects.", prompt: "Add and verify sound effects with real-sound and earshot" },
+      { name: "product-autopilot", cat: "PRODUCT", role: "New Apps", desc: "Names your app, scopes a $0 plan, and creates its DESIGN.md and Brand Hub.", prompt: "/product-autopilot Let's plan a new app for..." },
+      { name: "brand-marketer", cat: "PRODUCT", role: "Brand Bible", desc: "Vets names, writes your 6 marketing answers, and builds a 10-page Brand HQ.", prompt: "Run brand-marketer to upgrade our website copy" },
+      { name: "chief-marketer", cat: "PRODUCT", role: "Specialist", desc: "Builds your complete marketing kit before shooting a launch video.", prompt: "Have chief-marketer build our Brand HQ" },
+      { name: "chronicle", cat: "PRODUCT", role: "Build Story", desc: "Declutters your editor and turns your build into 1 YouTube script + 3 Shorts (/chronicle).", prompt: "/chronicle Turn today's build into a video script" },
+      { name: "open-seo", cat: "PRODUCT", role: "Search Ranking", desc: "Adds free SEO tags, social preview cards, and sitemaps to public sites.", prompt: "Upgrade our search tags with open-seo" },
+      { name: "humanizer", cat: "PRODUCT", role: "Human Writing", desc: "Strips robotic AI phrases so writing sounds natural and human.", prompt: "Run humanizer on this text" },
+      { name: "agy-html-kit", cat: "PRODUCT", role: "Visual Cards", desc: "Builds clean interactive HTML scorecards and diagrams right in chat.", prompt: "Show me a visual scorecard with agy-html-kit" },
+      { name: "brand-offer", cat: "PRODUCT", role: "Specialist", desc: "Shapes pricing tiers and clear client offers.", prompt: "Ask brand-offer to review our pricing" },
+      { name: "growth-analyst", cat: "PRODUCT", role: "Specialist", desc: "Finds free lead-magnet ideas and growth loops.", prompt: "Have growth-analyst suggest a free lead magnet" },
+      { name: "sales-operator", cat: "PRODUCT", role: "Specialist", desc: "Drafts B2B client outreach and follow-ups.", prompt: "Have sales-operator draft a client email" },
+      { name: "operator", cat: "PRODUCT", role: "Specialist", desc: "Organizes repeatable studio checklists and daily ops.", prompt: "Ask operator to make a simple checklist for..." },
+      { name: "ponytail (6 skills)", cat: "ENG", role: "Lean Code", desc: "Writes the smallest, cleanest code that solves the problem without bloat.", prompt: "/ponytail-audit Check this project for bloat or bugs" },
+      { name: "faang", cat: "ENG", role: "Reliability", desc: "Makes sure empty states, loading bars, error recovery, and undo buttons all work.", prompt: "Make sure this feature handles errors cleanly with faang" },
+      { name: "api-thrift", cat: "ENG", role: "API Wallet Guard", desc: "Stretches free API tiers with local caches, debouncing, and 3x cheaper vendor swaps.", prompt: "/api-thrift Check our API limits and free tiers" },
+      { name: "api-thrift-auditor", cat: "ENG", role: "Specialist", desc: "Checks for leaked API keys and updates your API Ledger.", prompt: "Run api-thrift-auditor on this repo" },
+      { name: "qa-verifier", cat: "ENG", role: "Specialist", desc: "Runs automated tests in the background before handing work back.", prompt: "Have qa-verifier test everything we changed" },
+      { name: "reverse-engineer-anything", cat: "ENG", role: "Clean-Room Study", desc: "Studies how a reference app or plugin works so we can build our own clean version.", prompt: "Inspect how this reference tool works" },
+      { name: "rea-analyst", cat: "ENG", role: "Specialist", desc: "Extracts 1 feature at a time from reference repos without copying bloat.", prompt: "Send rea-analyst to study how this feature works" },
+      { name: "stripe-best-practices", cat: "ENG", role: "Payments", desc: "Sets up safe Stripe checkout links, subscriptions, and webhooks.", prompt: "Check our Stripe setup with stripe-best-practices" },
+      { name: "supabase-rls-auditor", cat: "ENG", role: "Specialist", desc: "Checks Supabase databases so user data stays private and fast.", prompt: "Run supabase-rls-auditor on our database" },
+      { name: "swift-hardware-verifier", cat: "ENG", role: "Specialist", desc: "Tests Mac, iPhone, audio, and USB/Bluetooth hardware bridges.", prompt: "Run swift-hardware-verifier on this hardware code" },
+      { name: "mac-genius + 10 Mac Skills", cat: "MAC", role: "Mac Care", desc: "Full Apple Genius Bar diagnostics: storage cleanup, battery, Wi-Fi, backups, and speed.", prompt: "Ask mac-genius to check why my Mac feels slow or full" }
+    ];
+
+    let state = {
+      idx: 0,
+      decisions: {},
+      lastAction: null,
+      inFlight: false,
+      toolCat: 'ALL'
+    };
+
+    function getCloudKey() {
+      try {
+        if (location.hash && location.hash.includes("key=")) {
+          const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+          const hashKey = (params.get("key") || "").trim();
+          if (hashKey.length >= 16) {
+            localStorage.setItem(CLOUD_KEY_STORAGE, hashKey);
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+        }
+        return (localStorage.getItem(CLOUD_KEY_STORAGE) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function updateCloudKeyStatusUI() {
+      const key = getCloudKey();
+      const el = document.getElementById("cloud-key-status");
+      if (!el) return;
+      if (key) {
+        el.textContent = "Connected to 24/7 Cloud Sync. Your swipes save from anywhere on cellular or Wi-Fi.";
+        el.style.color = "var(--success)";
+      } else {
+        el.textContent = "Not connected yet. Open your private bookmark link once, or paste your Sync Key below.";
+        el.style.color = "var(--muted)";
+      }
+    }
+
+    function saveCloudKeyFromInput() {
+      const inp = document.getElementById("cloud-key-input");
+      const val = (inp ? inp.value : "").trim();
+      if (val.length < 16) {
+        document.getElementById("cloud-key-status").textContent = "Please paste your full sync key (at least 16 characters).";
+        document.getElementById("cloud-key-status").style.color = "var(--warning)";
+        return;
+      }
+      try {
+        localStorage.setItem(CLOUD_KEY_STORAGE, val);
+      } catch (e) {}
+      if (inp) inp.value = "";
+      updateCloudKeyStatusUI();
+      loadState();
+      syncSummaryAndServer(true);
+    }
+
+    function isLocalLanServer() {
+      return location.protocol.startsWith("http") && (
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1" ||
+        location.hostname.startsWith("192.168.") ||
+        location.hostname.startsWith("10.") ||
+        location.hostname.endsWith(".local")
+      );
+    }
+
+    function setSyncBadge(online, label, showBanner, bannerMsg) {
+      const dot = document.getElementById("sync-dot");
+      const txt = document.getElementById("sync-text");
+      const err = document.getElementById("error-banner");
+      const errMsg = document.getElementById("error-msg");
+      if (dot) dot.classList.toggle("offline", !online);
+      if (txt) txt.textContent = label;
+      if (err) err.classList.toggle("hidden", !showBanner);
+      if (errMsg && bannerMsg) errMsg.textContent = bannerMsg;
+    }
+
+    function applyRemoteState(remote) {
+      if (!remote || typeof remote !== "object") return;
+      if (remote.deck_version === DECK_VERSION && Array.isArray(remote.cards_json) && remote.cards_json.length > 0) {
+        CARDS = remote.cards_json;
+      }
+      if (remote.last_sync_summary) {
+        ['sync-now-status-done', 'sync-now-status-summary'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.textContent) el.textContent = remote.last_sync_summary;
+        });
+      }
+      if (remote.decisions && typeof remote.decisions === "object" && (!remote.deck_version || remote.deck_version === DECK_VERSION)) {
+        const remoteCount = Object.keys(remote.decisions).length;
+        const localCount = Object.keys(state.decisions).length;
+        if (remoteCount >= localCount) {
+          state.decisions = Object.assign({}, state.decisions, remote.decisions);
+          if (typeof remote.idx === "number") state.idx = Math.min(remote.idx, CARDS.length);
+        }
+      }
+      renderCurrentCard();
+      syncSummaryAndServer(false);
+    }
+
+    function loadState() {
+      const cloudKey = getCloudKey();
+      updateCloudKeyStatusUI();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.idx = typeof parsed.idx === 'number' ? parsed.idx : 0;
+            state.decisions = parsed.decisions || {};
+          }
+        }
+      } catch (e) { }
+
+      if (cloudKey) {
+        fetch(CLOUD_SYNC_URL, {
+          headers: { "x-swipe-key": cloudKey }
+        }).then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(remote => {
+          applyRemoteState(remote);
+          setSyncBadge(true, "Cloud Synced", false);
+        }).catch(() => {
+          setSyncBadge(false, "Saved on Phone", true, "Offline or invalid sync key: saving on your phone until cloud reconnects.");
+        });
+      } else if (isLocalLanServer()) {
+        fetch('./api/state').then(r => r.json()).then(remote => {
+          applyRemoteState(remote);
+          setSyncBadge(true, "Saved on Mac", false);
+        }).catch(() => { });
+      } else {
+        setSyncBadge(false, "Local Only", false);
+      }
+
+      if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
+      }
+    }
+
+    function switchView(view) {
+      ['cards', 'tools', 'summary'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        document.getElementById('tab-' + v).classList.toggle('active', v === view);
+      });
+      if (view === 'tools') renderToolsList();
+      if (view === 'summary') syncSummaryAndServer(false);
+    }
+
+    function renderCurrentCard() {
+      let kept = 0, skipped = 0;
+      Object.values(state.decisions).forEach(d => {
+        if (d.status === 'APPROVE' || d.status === 'REFOCUS') kept++;
+        if (d.status === 'SKIP') skipped++;
+      });
+
+      const total = CARDS.length;
+      const doneAll = state.idx >= total;
+
+      document.getElementById('empty-done-card').classList.toggle('hidden', !doneAll);
+      document.getElementById('focal-card').classList.toggle('hidden', doneAll);
+      document.getElementById('action-bar').classList.toggle('hidden', doneAll);
+
+      const doneHeading = document.getElementById('done-heading');
+      if (doneHeading) doneHeading.textContent = `You reviewed all ${total} videos`;
+      const displayIdx = Math.min(state.idx + 1, total);
+      document.getElementById('progress-text').textContent = doneAll ? `All ${total} videos reviewed` : `Video ${displayIdx} of ${total}`;
+      document.getElementById('progress-counts').textContent = `${kept} saved · ${skipped} skipped`;
+      const ratio = Math.max(0.07, Math.min(1, (doneAll ? total : displayIdx) / total));
+      document.getElementById('progress-fill').style.transform = `scaleX(${ratio})`;
+      document.getElementById('progress-bar').setAttribute('aria-valuemax', String(total));
+      document.getElementById('progress-bar').setAttribute('aria-valuenow', String(displayIdx));
+
+      if (doneAll) return;
+
+      const card = CARDS[state.idx];
+      const existing = state.decisions[card.id] || { status: '', note: '' };
+
+      // Re-trigger staggered entrance animation cleanly
+      const cardEl = document.getElementById('focal-card');
+      cardEl.classList.remove('card-enter');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('card-enter');
+
+      document.getElementById('card-meta').textContent = card.meta;
+      document.getElementById('card-title').textContent = card.title;
+      document.getElementById('card-watch').href = card.url;
+
+      const thumbLink = document.getElementById('card-thumb-link');
+      const thumbImg = document.getElementById('card-thumb');
+      const thumbPill = document.getElementById('card-thumb-pill');
+      if (thumbLink && thumbImg) {
+        if (card.thumb) {
+          thumbLink.href = card.url;
+          thumbImg.src = card.thumb;
+          thumbImg.alt = card.title;
+          thumbLink.classList.remove('hidden');
+          if (thumbPill) {
+            if (card.url && card.url.includes('instagram.com')) {
+              thumbPill.textContent = card.meta && card.meta.toLowerCase().includes('carousel') ? 'Instagram Carousel' : 'Instagram Reel';
+            } else {
+              thumbPill.textContent = 'YouTube Video';
+            }
+          }
+        } else {
+          thumbLink.classList.add('hidden');
+        }
+      }
+
+      const recBox = document.getElementById('rec-box');
+      if (card.rec === 'APPROVE') {
+        recBox.className = 'rec-banner add';
+        document.getElementById('rec-label').textContent = 'Recommended: Save this lesson';
+      } else {
+        recBox.className = 'rec-banner skip';
+        document.getElementById('rec-label').textContent = 'Recommended: Archive only (no skill change needed)';
+      }
+      document.getElementById('rec-why').textContent = card.why;
+      const proofEl = document.getElementById('rec-proof');
+      if (proofEl) {
+        proofEl.textContent = card.proof || '';
+        proofEl.style.display = card.proof ? 'block' : 'none';
+      }
+      document.getElementById('rec-target').textContent = card.target;
+
+      const keepItems = Array.isArray(card.keeping) ? card.keeping : (Array.isArray(card.bullets) ? card.bullets : []);
+      const skipItems = Array.isArray(card.skipping) ? card.skipping : [];
+      document.getElementById('card-keep-list').innerHTML = keepItems.map(b => `<li>${b}</li>`).join('');
+      const skipBox = document.getElementById('card-skip-box');
+      if (skipItems.length > 0) {
+        skipBox.classList.remove('hidden');
+        document.getElementById('card-skip-list').innerHTML = skipItems.map(b => `<li>${b}</li>`).join('');
+      } else {
+        skipBox.classList.add('hidden');
+        document.getElementById('card-skip-list').innerHTML = '';
+      }
+      document.getElementById('focus-note').value = existing.note || '';
+      toggleFocusDrawer(false);
+    }
+
+    function toggleFocusDrawer(force) {
+      const drawer = document.getElementById('focus-drawer');
+      const open = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !open);
+      if (open) setTimeout(() => document.getElementById('focus-note').focus(), 40);
+    }
+
+    function appendFocusChip(text) {
+      const box = document.getElementById('focus-note');
+      box.value = box.value ? `${box.value.trim()} — ${text}` : text;
+    }
+
+    // FAANG Idempotency & In-Flight Gate + Undo Support
+    function submitDecision(status) {
+      if (state.inFlight || state.idx >= CARDS.length) return;
+      state.inFlight = true;
+      setButtonsDisabled(true);
+
+      const card = CARDS[state.idx];
+      const note = document.getElementById('focus-note').value.trim();
+      const prevDecision = state.decisions[card.id] ? Object.assign({}, state.decisions[card.id]) : null;
+      const prevIdx = state.idx;
+
+      state.decisions[card.id] = { status, note };
+      state.lastAction = { cardId: card.id, prevDecision, prevIdx, title: card.title, status };
+
+      const cardEl = document.getElementById('focal-card');
+      const dir = status === 'SKIP' ? -1 : 1;
+      cardEl.style.transform = `translate3d(${dir * 48}px, 0, 0) rotate(${dir * 3}deg)`;
+      cardEl.style.opacity = '0';
+
+      setTimeout(() => {
+        cardEl.style.transform = 'translate3d(0, 0, 0) rotate(0)';
+        cardEl.style.opacity = '1';
+        state.idx = Math.min(CARDS.length, state.idx + 1);
+        state.inFlight = false;
+        setButtonsDisabled(false);
+        showUndoBanner(status, card.title);
+        renderCurrentCard();
+        syncSummaryAndServer(true);
+      }, 180);
+    }
+
+    function setButtonsDisabled(disabled) {
+      ['btn-skip', 'btn-focus', 'btn-keep'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
+    function showUndoBanner(status, title) {
+      const banner = document.getElementById('undo-banner');
+      const verb = status === 'SKIP' ? 'Skipped' : (status === 'REFOCUS' ? 'Updated focus on' : 'Saved');
+      document.getElementById('undo-msg').textContent = `${verb} "${title.slice(0, 34)}…"`;
+      banner.classList.remove('hidden');
+    }
+
+    function undoLastAction() {
+      if (!state.lastAction) return;
+      const { cardId, prevDecision, prevIdx } = state.lastAction;
+      if (prevDecision) state.decisions[cardId] = prevDecision;
+      else delete state.decisions[cardId];
+      state.idx = prevIdx;
+      state.lastAction = null;
+      document.getElementById('undo-banner').classList.add('hidden');
+      renderCurrentCard();
+      syncSummaryAndServer(true);
+    }
+
+    function stepBack() {
+      if (state.idx > 0) {
+        state.idx--;
+        renderCurrentCard();
+        syncSummaryAndServer(true);
+      }
+    }
+
+    function reviewAgainFromStart() {
+      state.idx = 0;
+      renderCurrentCard();
+      syncSummaryAndServer(true);
+    }
+
+    function resetAllChoices() {
+      state.idx = 0;
+      state.decisions = {};
+      state.lastAction = null;
+      document.getElementById('undo-banner').classList.add('hidden');
+      renderCurrentCard();
+      syncSummaryAndServer(true);
+      switchView('cards');
+    }
+
+    function buildSummaryMarkdown() {
+      const lines = ["# Morning Knowledge Swipe Verdict (Keep/MORNING_SWIPE_VERDICT.md)"];
+      const keep = [], refocus = [], skip = [];
+
+      CARDS.forEach((c, i) => {
+        const d = state.decisions[c.id];
+        const status = d ? d.status : `${c.rec} (Default)`;
+        const note = d && d.note ? ` — FOCUS NOTE: "${d.note}"` : "";
+        const row = `- [${status}] Item #${i + 1} (${c.id}): "${c.title}" -> ${c.target}${note}`;
+        if (status.startsWith('REFOCUS')) refocus.push(row);
+        else if (status.startsWith('APPROVE')) keep.push(row);
+        else skip.push(row);
+      });
+
+      lines.push(`\n## 1. Change Focus & Re-Read Transcript (${refocus.length}):`);
+      lines.push(refocus.length ? refocus.join("\n") : "- None");
+
+      lines.push(`\n## 2. Save Lesson Into Permanent Skills (${keep.length}):`);
+      lines.push(keep.length ? keep.join("\n") : "- None");
+
+      lines.push(`\n## 3. Skip / Archive Only (${skip.length}):`);
+      lines.push(skip.length ? skip.join("\n") : "- None");
+      return lines.join("\n");
+    }
+
+    function syncSummaryAndServer(pushRemote) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ idx: state.idx, decisions: state.decisions }));
+      } catch (e) { }
+
+      const md = buildSummaryMarkdown();
+      const box = document.getElementById('summary-box');
+      if (box) box.value = md;
+
+      if (pushRemote) {
+        const payload = {
+          deck_version: DECK_VERSION,
+          idx: state.idx,
+          decisions: state.decisions,
+          verdict_markdown: md,
+          updated_at: new Date().toISOString()
+        };
+        const cloudKey = getCloudKey();
+
+        if (cloudKey) {
+          setSyncBadge(true, "Syncing…", false);
+          fetch(CLOUD_SYNC_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-swipe-key': cloudKey
+            },
+            body: JSON.stringify(payload)
+          }).then(r => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }).then(() => {
+            setSyncBadge(true, "Cloud Synced", false);
+          }).catch(() => {
+            setSyncBadge(false, "Saved on Phone", true, "Offline mode: choices saved on your phone. Tap Try Again when back online.");
+          });
+        }
+
+        if (isLocalLanServer()) {
+          if (!cloudKey) setSyncBadge(true, "Saving…", false);
+          fetch('./api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(r => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }).then(() => {
+            if (!cloudKey) setSyncBadge(true, "Saved on Mac", false);
+          }).catch(() => {
+            if (!cloudKey) setSyncBadge(false, "Saved on Phone", true, "Offline mode: saving on your phone until your Mac reconnects.");
+          });
+        }
+      }
+    }
+
+    function retrySyncNow() {
+      syncSummaryAndServer(true);
+    }
+
+    let syncNowInFlight = false;
+    async function syncBothMacsNow() {
+      if (syncNowInFlight) return;
+      syncNowInFlight = true;
+
+      const btns = ['btn-sync-now-done', 'btn-sync-now-summary'].map(id => document.getElementById(id)).filter(Boolean);
+      const statuses = ['sync-now-status-done', 'sync-now-status-summary'].map(id => document.getElementById(id)).filter(Boolean);
+      const setBtnText = (txt, disabled) => btns.forEach(b => { b.textContent = txt; b.disabled = disabled; });
+      const setStatus = (msg, color) => statuses.forEach(el => { el.textContent = msg; el.style.color = color || 'var(--muted)'; });
+
+      setBtnText('Syncing Both Macs…', true);
+      setStatus('Saving latest choices and triggering iCloud + Two-Mac Brain Sync…', 'var(--body)');
+
+      const md = buildSummaryMarkdown();
+      const cloudKey = getCloudKey();
+      const basePayload = {
+        deck_version: DECK_VERSION,
+        idx: state.idx,
+        decisions: state.decisions,
+        verdict_markdown: md,
+        updated_at: new Date().toISOString()
+      };
+
+      try {
+        if (isLocalLanServer()) {
+          await fetch('./api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(basePayload)
+          });
+          if (cloudKey) {
+            await fetch(CLOUD_SYNC_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-swipe-key': cloudKey },
+              body: JSON.stringify(basePayload)
+            }).catch(() => {});
+          }
+          const res = await fetch('./api/sync-now', { method: 'POST' });
+          const data = await res.json();
+          if (data.ok) {
+            setSyncBadge(true, 'Both Macs Synced', false);
+            setStatus(data.summary || 'Both Macs synced via iCloud Drive Git Hub.', 'var(--success)');
+          } else {
+            setStatus(data.summary || 'Sync completed with notes.', 'var(--warning)');
+          }
+          setBtnText('Sync Now (Both Macs)', false);
+          syncNowInFlight = false;
+          return;
+        }
+
+        if (!cloudKey) {
+          setStatus('Connect your Sync Key in Tab 3 (Summary) first so your Mac receives remote sync requests.', 'var(--warning)');
+          setBtnText('Sync Now (Both Macs)', false);
+          syncNowInFlight = false;
+          return;
+        }
+
+        const reqPayload = Object.assign({}, basePayload, { request_sync_now: true });
+        const postRes = await fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-swipe-key': cloudKey },
+          body: JSON.stringify(reqPayload)
+        });
+        if (!postRes.ok) throw new Error('HTTP ' + postRes.status);
+        const postData = await postRes.json();
+        const requestedAt = postData.sync_requested_at || new Date().toISOString();
+
+        setSyncBadge(true, 'Queued Mac Sync…', false);
+        setStatus('Sync requested! Waiting up to 35s for your Mac to push both Macs’ skills…', 'var(--body)');
+
+        let confirmed = false;
+        for (let attempt = 0; attempt < 12; attempt++) {
+          await new Promise(r => setTimeout(r, 3000));
+          const pollRes = await fetch(CLOUD_SYNC_URL, { headers: { 'x-swipe-key': cloudKey } });
+          if (!pollRes.ok) continue;
+          const pollData = await pollRes.json();
+          if (pollData.last_synced_at && pollData.last_synced_at >= requestedAt) {
+            setSyncBadge(true, 'Both Macs Synced', false);
+            setStatus(pollData.last_sync_summary || 'Both Macs synced!', 'var(--success)');
+            confirmed = true;
+            break;
+          }
+        }
+
+        if (!confirmed) {
+          setSyncBadge(true, 'Saved to Cloud', false);
+          setStatus('Choices saved to cloud. Your Mac will auto-sync both Macs as soon as it wakes.', 'var(--body)');
+        }
+      } catch (e) {
+        setSyncBadge(false, 'Saved on Phone', true, 'Could not reach server. Tap Try Again when back online.');
+        setStatus('Offline: choices are safe on your phone. Tap Sync Now again when back online.', 'var(--warning)');
+      }
+
+      setBtnText('Sync Now (Both Macs)', false);
+      syncNowInFlight = false;
+    }
+
+    function copySummaryText() {
+      const md = buildSummaryMarkdown();
+      navigator.clipboard.writeText(md);
+      const btn = document.getElementById('btn-copy-summary');
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1500);
+    }
+
+    function filterTools(cat, btn) {
+      state.toolCat = cat;
+      btn.parentElement.querySelectorAll('.chip-btn').forEach(b => {
+        b.style.background = 'var(--bg-surface)';
+        b.style.color = 'var(--body)';
+      });
+      btn.style.background = 'var(--ink)';
+      btn.style.color = '#fff';
+      renderToolsList();
+    }
+
+    function renderToolsList() {
+      const q = (document.getElementById('tool-search').value || '').toLowerCase().trim();
+      const list = TOOLS.filter(t => {
+        const matchCat = state.toolCat === 'ALL' || t.cat === state.toolCat;
+        const matchQ = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.role.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const container = document.getElementById('tools-container');
+      if (!list.length) {
+        container.innerHTML = `<div class="card-surface" style="text-align:center;color:var(--muted);">No matching tools found.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <div class="tool-card">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-family:var(--font-mono);font-size:14px;color:var(--ink);">${t.name}</strong>
+              <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-elevated);color:var(--body);">${t.role}</span>
+            </div>
+            <p style="font-size:13px;color:var(--body);margin:5px 0 0;line-height:1.45;">${t.desc}</p>
+          </div>
+          <button type="button" class="chip-btn" style="white-space:nowrap;font-weight:600;" onclick="copyToolPrompt('${t.prompt.replace(/'/g, "\\'")}', this)">Copy Prompt</button>
+        </div>
+      `).join('');
+    }
+
+    function copyToolPrompt(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+
+    // Touch Swipe Gesture Physics (GPU transform3d only)
+    (function setupTouchSwipe() {
+      const card = document.getElementById('focal-card');
+      const sKeep = document.getElementById('stamp-keep');
+      const sPass = document.getElementById('stamp-pass');
+      let startX = 0, startY = 0, dx = 0, active = false;
+
+      card.addEventListener('touchstart', e => {
+        if (['BUTTON', 'A', 'TEXTAREA', 'INPUT'].includes(e.target.tagName)) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        active = true;
+        card.classList.add('dragging');
+      }, { passive: true });
+
+      card.addEventListener('touchmove', e => {
+        if (!active) return;
+        const curX = e.touches[0].clientX - startX;
+        const curY = e.touches[0].clientY - startY;
+        if (Math.abs(curY) > Math.abs(curX) && Math.abs(curX) < 20) return;
+        dx = curX;
+        card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${dx * 0.04}deg)`;
+        sKeep.style.opacity = dx > 35 ? String(Math.min(1, (dx - 35) / 70)) : '0';
+        sPass.style.opacity = dx < -35 ? String(Math.min(1, (-dx - 35) / 70)) : '0';
+      }, { passive: true });
+
+      card.addEventListener('touchend', () => {
+        if (!active) return;
+        active = false;
+        card.classList.remove('dragging');
+        sKeep.style.opacity = '0';
+        sPass.style.opacity = '0';
+        if (dx > 90) submitDecision('APPROVE');
+        else if (dx < -90) submitDecision('SKIP');
+        else card.style.transform = 'translate3d(0, 0, 0) rotate(0)';
+      });
+    })();
+
+    // Keyboard Support on Desktop
+    window.addEventListener('keydown', e => {
+      if (document.getElementById('view-cards').classList.contains('hidden')) return;
+      if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); submitDecision('APPROVE'); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); submitDecision('SKIP'); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); toggleFocusDrawer(true); }
+    });
+
+    loadState();
+    renderCurrentCard();
+    syncSummaryAndServer(false);
+  </script>
+</body>
+
+</html>
